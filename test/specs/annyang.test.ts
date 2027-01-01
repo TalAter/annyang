@@ -1542,6 +1542,24 @@ describe('annyang', () => {
       expect(spyOnMatch1).not.toHaveBeenCalled();
     });
 
+    it.each([
+      ['hello (:name)', 'hello bob', 'bob'],
+      ['hello (:name)', 'hello', undefined],
+      ['remind me (in :n minutes)', 'remind me in 5 minutes', '5'],
+      ['remind me (in :n minutes)', 'remind me', undefined],
+      ['call (:title) smith', 'call doctor smith', 'doctor'],
+      ['call (:title) smith', 'call smith', undefined],
+      ['search (for *term)', 'search for cats', 'cats'],
+      ['search (for *term)', 'search', undefined],
+    ])('should match optional words containing captures: %s / %s', (phrase, transcript, expected) => {
+      annyang.removeCommands();
+      const callback = vi.fn();
+      annyang.addCommands({ [phrase]: callback });
+      recognition.say(transcript);
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback).toHaveBeenLastCalledWith(expected);
+    });
+
     it('should not break when a command is removed by another command being called', () => {
       const spyMal: MockInstance = vi.fn(() => {
         annyang.removeCommands();
